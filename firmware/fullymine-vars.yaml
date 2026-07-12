@@ -1,0 +1,113 @@
+
+substitutions:
+  name: transit-tracker #-942ae8
+  friendly_name: Baseball Transit Tracker
+
+  project_version: "v3.0.2"
+  static_ip: 10.0.1.17
+
+packages:   # as a list
+  - !include parts/local-tracker-base.yaml
+  - !include parts/local-transit-tracker.yaml
+
+
+
+
+##### helpers ######
+
+binary_sensor:
+  - platform: homeassistant
+    id: garage_door
+    entity_id: binary_sensor.ikea_of_sweden_parasoll_door_window_sensor_3
+
+text_sensor:
+  - platform: template
+    id: garage_open
+    lambda: |-
+      return id(garage_door).state ? std::string("Open!") : std::string("");
+    update_interval: 1s
+  - platform: homeassistant
+    id: penny_hungers
+    entity_id: sensor.penny_hungry
+
+
+####### main tracker yaml #######
+
+transit_tracker:
+  id: tracker
+  base_url: "wss://tt.horner.tj/"
+  time_display: "arrival"
+  limit: 3
+  font_id: pixolletta
+  show_units: "long"
+  list_mode: "sequential"
+  scroll_headsigns: false
+  stops:
+    - stop_id: "st:1_120"
+      routes:
+        - "st:1_100275"
+        - "st:1_100009"
+        - "st:1_102745"
+    # - stop_id: "st:1_109" #outbound 24th and madison
+    #   routes:
+    #     - "st:1_100275"
+  styles:
+    - route_id: "st:1_102745"
+      name: "G"
+      color: rapidride_red
+
+  abbreviations:
+    #inbound
+    - from: "Downtown Seattle Capitol Hill Station"
+      to: "Cap Hill"
+    - from: "Downtown Seattle Via E Madison St"
+      to: "Downtown"
+    - from: "Seattle Center"
+      to: "Cap Hill"
+    #   #outbound
+    # - from: "Mount Baker Transit Center"
+    #   to: "Outbound"
+  corner_trip:
+    stop_id: "st:1_109" #outbound 8
+    route_id: "st:1_100275"
+    # Optional; same meaning as the time_offset under `stops:`.
+    time_offset: 0s
+  divider_x: 96      # pixel column where the divider line sits (schedule uses 0..96)
+  notifications:     # up to 3 shown at once, most urgent (lowest number) first
+    - text_sensor_id: garage_open
+      urgency: 1
+    - text_sensor_id: penny_hungers
+      urgency: 2
+    
+
+# Place after `baseball_display_switch` so the id resolves cleanly.
+# ── baseball_tracker ──────────────────────────────────────────────────────
+baseball_tracker:
+  id: baseball
+  team_id: 136 #116 #121 # # default/fallback (will be overridden by the dropdown when set)
+  base_url: "http://10.0.3.29:8080"
+  team_select:
+    name: "MLB Team"
+    restore_value: true
+  poll_interval: 5s
+  font_id: pixolletta8px_edit
+  # Auto: show the baseball page from 5 min before first pitch; hide after Final
+  # (device clock must be NTP sync’d). Requires baseball_page_switch below.
+  auto_baseball_page: true
+  auto_page_post_final: 5min   # default; set to 0s to disable post-final hold
+  auto_page_lead: 5min
+  baseball_page_switch: baseball_display_switch
+  game_in_progress:
+    name: "MLB game in progress"
+  server_select:
+    name: "MLB API Server"
+    restore_value: true
+  delay_number:
+    name: "MLB Display Delay"
+    restore_value: false
+  poll_interval_number:
+    name: "MLB Poll Interval"
+    restore_value: true
+  on_home_run:
+    - homeassistant.service:
+        service: shell_command.launch_mlb

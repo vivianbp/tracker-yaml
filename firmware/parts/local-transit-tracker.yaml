@@ -1,0 +1,18 @@
+external_components:
+  - source: github://pr#13921
+    components: [hub75]
+    refresh: 1days
+  - source: github://tjhorner/esphome-custom-components@157c1c216ab296fd2cecc197728f9cbb909344d3
+    components: [serial_rpc, lis3dh, project_version]
+  # - source: github://tjhorner/esphome-transit-tracker@main
+  #   refresh: 1days
+  # ── BASEBALL ──────────────────────────────────────────────────────────────
+  - source:
+      type: local
+      path: ../../baseball-tracker/components
+  # ──────────────────────────────────────────────────────────────────────────
+  # ── TRANSIT ──────────────────────────────────────────────────────────────
+  - source:
+      type: local
+      path: ../../esphome-transit-tracker-ha/components
+  # ──────────────────────────────────────────────────────────────────────────
