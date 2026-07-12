@@ -1,0 +1,7 @@
+.direnv/
+.platformio/
+flake.lock
+.zsh_history
+.claude/settings.local.json
+firmware/.platformio/
+firmware/backups/
