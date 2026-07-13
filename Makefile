@@ -10,6 +10,7 @@ KERRIGAN       := kerrigan
 REMOTE_ROOT    := ~/trackers
 REMOTE_DIR     := $(REMOTE_ROOT)/tracker-yaml
 FIRMWARE_BIN   := firmware/.esphome/build/transit-tracker/.pioenvs/transit-tracker/firmware.factory.bin
+FIRMWARE_ELF   := firmware/.esphome/build/transit-tracker/.pioenvs/transit-tracker/firmware.elf
 REMOTE_PIOENVS := $(REMOTE_DIR)/firmware/.esphome/build/transit-tracker/.pioenvs
 
 RSYNC_EXCLUDE_TRACKER_YAML := \
@@ -33,7 +34,8 @@ RSYNC_EXCLUDE_TRANSIT := \
   --exclude='*.zsh_history'
 
 .PHONY: sync-remote remote-run remote-compile remote-sim \
-        remote-clean remote-run-full logs remote-kill
+        remote-clean remote-run-full remote-compile-full remote-fetch-elf \
+        logs remote-kill
 
 sync-remote:
 	ssh $(KERRIGAN) "mkdir -p $(REMOTE_DIR) $(REMOTE_ROOT)/baseball-tracker $(REMOTE_ROOT)/esphome-transit-tracker-ha"
@@ -62,6 +64,9 @@ remote-run-full: sync-remote
 remote-compile-full: sync-remote
 	ssh $(KERRIGAN) "cd $(REMOTE_DIR) && nix develop --command esphome compile firmware/fullymine-vars.yaml"
 	rsync -az $(KERRIGAN):$(REMOTE_DIR)/$(FIRMWARE_BIN) $(FIRMWARE_BIN)
+
+remote-fetch-elf:
+	rsync -az $(KERRIGAN):$(REMOTE_DIR)/$(FIRMWARE_ELF) $(FIRMWARE_ELF)
 
 logs:
 	esphome logs firmware/local-tracker-vars.yaml --device 10.0.1.17
